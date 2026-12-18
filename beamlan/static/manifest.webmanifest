@@ -1,0 +1,17 @@
+{
+  "name": "BeamLAN — Local Wi-Fi File Drop",
+  "short_name": "BeamLAN",
+  "description": "Local Wi-Fi file transfer with no mobile data usage.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#060b16",
+  "theme_color": "#0ea5e9",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
