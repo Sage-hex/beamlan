@@ -240,6 +240,14 @@ class TestServerIntegration(unittest.TestCase):
         self.assertIn("image/svg+xml", hdrs.get("Content-Type", ""))
         self.assertIn(b"<svg", svg)
 
+    def test_create_server_falls_back_when_port_in_use(self):
+        state2 = BeamState(receive_dir=self.recv_dir)
+        srv2 = create_server(state2, host="127.0.0.1", preferred_ports=[self.port, 0])
+        try:
+            self.assertNotEqual(srv2.server_address[1], self.port)
+        finally:
+            srv2.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()

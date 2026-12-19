@@ -976,13 +976,21 @@ def _make_handler(state: BeamState):
     return BeamHandler
 
 
+class _BeamHTTPServer(http.server.ThreadingHTTPServer):
+    """ThreadingHTTPServer that avoids Windows SO_REUSEADDR port hijacking."""
+
+    # On Windows, SO_REUSEADDR allows binding to a port already in use by another
+    # listener, which causes ERR_EMPTY_RESPONSE when connections hit the other process.
+    allow_reuse_address = platform.system() != "Windows"
+
+
 def create_server(state: BeamState, host: str = "0.0.0.0", preferred_ports: Optional[List[int]] = None) -> http.server.ThreadingHTTPServer:
     ports = preferred_ports if preferred_ports is not None else [state.port, 8081, 8888, 9000, 0]
     handler = _make_handler(state)
     last_err: Optional[OSError] = None
     for p in ports:
         try:
-            srv = http.server.ThreadingHTTPServer((host, p), handler)
+            srv = _BeamHTTPServer((host, p), handler)
             srv.daemon_threads = True
             state.port = srv.server_address[1]
             state._server = srv
